@@ -52,8 +52,9 @@
 \and
     Haoze Wang\\
 	22521271\\
-	State Key Laboratory of CAD&CG, electric information\\
-	{\tt\small email}
+	State Key Laboratory of CAD \& CG\\
+	electric information\\
+	{\tt\small 22521271@zju.edu.cn}
 \and
     Third Student\\
 	Student ID\\
@@ -74,10 +75,19 @@
 \section{Introduction}
 \label{sec:intro}
 
-In the introduction, you should first briefly introduce the research background and value about your project, and then you can discuss the problems of existing methods. Furthermore, you should propose the key idea and contribution of your work. At last, you should report the result and comparison with other works if possible.
+High-quality and efficient 3D scene representation is a fundamental problem in computer graphics and vision, with broad applications in immersive rendering, virtual reality, and large-scale simulation. Recently, 3D Gaussian Splatting has emerged as a powerful explicit scene representation, modeling scenes as hundreds of thousands to millions of learnable 3D Gaussian ellipsoids. Compared to implicit neural representations such as NeRF, Gaussian-based methods achieve significantly higher rendering speed while maintaining competitive visual quality. Moreover, their explicit structure naturally supports scene editing, level-of-detail control, and fusion with textured meshes, making them particularly attractive for real-time and interactive applications.
 
-In the report, you should follow the writing style of a research paper, including paper organization, logical wording and so on. Finally, the report should be compiled to a PDF file and submitted via ``Learning in ZJU''. The report should be limited to 8 pages, while not shorter than 6 pages. Additional pages containing cited references and appendix are allowed. 
+Despite these advantages, existing Gaussian-based scene representations still face critical challenges when deployed at scale or under resource-constrained settings. On the one hand, modern applications increasingly demand efficient storage, transmission, and rendering of massive Gaussian scenes, for example on mobile devices or distributed systems. On the other hand, current methods largely assume high-precision parameter storage and computation, which limits their scalability and practical efficiency. Existing approaches can be broadly categorized into explicit Gaussian representations and neural implicit methods. While implicit methods suffer from slow inference and limited editability, explicit Gaussian representations are burdened by large memory footprints and inefficient parameter encoding. In particular, existing Gaussian splatting pipelines exhibit several limitations:
+\begin{enumerate}[label=(\arabic*)]
+    \item strong inter-channel correlation in color representations leads to poor quantization efficiency;
+    \item unbounded or perceptually misaligned parameter distributions degrade visual quality under low bit-depth storage;
+    \item redundant rotation and lighting representations introduce unnecessary storage overhead; and
+    \item irregular memory layouts hinder cache-friendly access and efficient processing.
+\end{enumerate}
 
+To summarize, the key challenge lies in how to significantly reduce the storage and bandwidth cost of large-scale 3D Gaussian scenes while preserving their high-fidelity visual appearance and real-time rendering performance. To address this challenge, we propose a perceptually aware and structure-preserving compression framework for 3D Gaussian Splatting. The core motivation of our method is to align Gaussian parameter encoding with both human perceptual characteristics and the intrinsic geometric constraints of the representation. Specifically, we leverage color space transformation from RGB to YCoCg to decorrelate color channels and concentrate signal energy on luminance, followed by non-linear mappings such as sigmoid or logarithmic transforms to better match perceptual sensitivity and improve quantization robustness. Rotation parameters are compressed by exploiting the unit hypersphere constraint of quaternions, storing only the three smallest components. For lighting, we prune spherical harmonics to low-frequency components and apply dithering prior to quantization to preserve perceived smoothness at low bit-depth. Finally, we employ Morton coding to map spatially chaotic 3D Gaussian distributions into a 1D memory layout, enabling improved locality and more efficient processing. Together, these designs form a coherent $A \to A^+$ enhancement over standard Gaussian splatting pipelines, retaining their strengths while substantially improving efficiency.
+
+We evaluate the proposed method on multiple benchmark scenes and rendering settings. Experimental results demonstrate that our approach achieves substantial reductions in memory footprint and bandwidth consumption while maintaining comparable or even superior perceptual quality. In particular, we observe significant improvements in compression ratio with negligible degradation in PSNR and perceptual metrics, and in some cases improved subjective visual smoothness under aggressive quantization. We further conduct ablation studies to validate the contribution of each component and demonstrate the effectiveness of Morton-coded layouts for large-scale Gaussian scenes. These results highlight the practicality and scalability of our method for real-world deployment of 3D Gaussian Splatting.
 
 %-------------------------------------------------------------------------
 \section{Related Work}
